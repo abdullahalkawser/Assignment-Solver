@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="bn">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🚀  CSE 101 Assignment Solver</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Nunito', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    
+    .code-block {
+      background: #1a1625;
+      border: 2px solid rgba(168, 85, 247, 0.4);
+      box-shadow: 0 0 30px rgba(168, 85, 247, 0.2);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    
+    .output-block {
+      background: #0d1117;
+      border: 2px solid rgba(34, 211, 238, 0.4);
+      box-shadow: 0 0 30px rgba(34, 211, 238, 0.15);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    
+    .glass-card {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+    
+    .btn-solve {
+      background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+      box-shadow: 0 10px 40px rgba(139, 92, 246, 0.4);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-solve:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 50px rgba(139, 92, 246, 0.6);
+    }
+    
+    .btn-solve:active {
+      transform: translateY(0);
+    }
+    
+    .btn-view-all {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 10px 40px rgba(16, 185, 129, 0.4);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-view-all:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 50px rgba(16, 185, 129, 0.6);
+    }
+    
+    .spinner {
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top: 3px solid #fff;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .keyword { color: #c084fc; font-weight: 600; }
+    .function { color: #22d3ee; }
+    .string { color: #fbbf24; }
+    .comment { color: #64748b; font-style: italic; }
+    .number { color: #fb7185; }
+    
+    .fade-in {
+      animation: fadeIn 0.5s ease-in;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    textarea:focus, input:focus {
+      outline: none;
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+    }
+
+    .modal-overlay {
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(5px);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="bg-slate-950 text-gray-100 overflow-auto">
+  <div class="w-full min-h-screen" style="background: linear-gradient(180deg, #0f172a 0%, #020617 50%, #000 100%);"><!-- Animated Background -->
+   <div class="fixed top-0 left-0 w-full h-full pointer-events-none overflow-hidden">
+    <div class="absolute top-20 right-20 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl animate-pulse"></div>
+    <div class="absolute bottom-40 left-20 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+   </div>
+   <div class="relative z-10 max-w-6xl mx-auto px-6 py-12"><!-- Header -->
+    <header class="text-center mb-12">
+     <div class="inline-flex items-center gap-3 px-5 py-2 glass-card rounded-full mb-6"><span class="relative flex h-3 w-3"> <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span> <span class="relative inline-flex rounded-full h-3 w-3 bg-purple-500"></span> </span> <span class="text-purple-300 text-sm font-bold tracking-wide">AI-POWERED  Assignment SOLVER</span>
+     </div>
+     <h1 id="app-title" class="text-5xl md:text-6xl font-black text-white mb-4 tracking-tight">🚀  CSE 101 Assignment Solver</h1>
+     <p class="text-slate-400 text-lg">Write your problem, we'll solve it with  code! MADE BY ABDULLAH AL KAWSER</p>
+    </header><!-- Input Form -->
+    <div id="input-section" class="glass-card rounded-2xl p-8 mb-8">
+     <h2 class="text-3xl font-bold text-purple-300 mb-6 flex items-center gap-3"><span class="text-4xl">📝</span> Enter Problem</h2>
+     <form id="problem-form">
+      <div class="space-y-6"><!-- Problem Title -->
+       <div><label for="problem-title" class="block text-lg font-semibold text-cyan-300 mb-2">Problem Name</label> <input type="text" id="problem-title" required placeholder="e.g., Sum of first N natural numbers" class="w-full px-5 py-3 bg-slate-900/50 border-2 border-slate-700 rounded-xl text-white placeholder-slate-500 text-lg transition-all duration-300">
+       </div><!-- Submit Button --> <button type="submit" id="solve-btn" class="btn-solve w-full py-4 rounded-xl text-white font-bold text-xl flex items-center justify-center gap-3"> <span id="btn-text">✨ Solve Problem</span> <span id="loading-spinner" class="spinner hidden"></span> </button>
+      </div>
+     </form>
+    </div><!-- Solution Display -->
+    <div id="solution-section" class="hidden">
+     <div class="glass-card rounded-2xl p-8 mb-8">
+      <div class="flex items-center justify-between mb-6">
+       <h2 class="text-3xl font-bold text-green-400 flex items-center gap-3"><span class="text-4xl">✅</span> Solution Ready!</h2><button onclick="copyCurrentSolution()" class="px-6 py-3 bg-green-600 hover:bg-green-500 rounded-lg font-bold text-white transition-all duration-300 flex items-center gap-2"> 📋 কপি করুন </button>
+      </div>
+      <div id="solution-content" class="space-y-8"><!-- Solution will be injected here -->
+      </div>
+     </div><button onclick="resetForm()" class="w-full py-4 bg-slate-800 hover:bg-slate-700 rounded-xl text-white font-bold text-lg transition-all duration-300"> 🔄 Solve Another Problem </button>
+    </div><!-- View All Solutions Button -->
+    <div id="view-all-section" class="mt-8 hidden"><button onclick="openViewAllModal()" id="view-all-btn" class="btn-view-all w-full py-5 rounded-xl text-white font-bold text-xl flex items-center justify-center gap-3 shadow-2xl"> 📄 View All Solutions </button>
+    </div><!-- Recent Solutions -->
+    <div id="history-section" class="mt-12">
+     <h3 class="text-2xl font-bold text-purple-300 mb-6 flex items-center gap-3"><span class="text-3xl">📚</span> Recent Solutions</h3>
+     <div id="history-list" class="space-y-4"><!-- History items will be added here -->
+     </div>
+    </div>
+   </div>
+  </div><!-- Modal for All Solutions -->
+  <div id="all-solutions-modal" class="fixed inset-0 modal-overlay hidden items-center justify-center z-50 p-6" onclick="closeAllModal(event)">
+   <div class="glass-card rounded-2xl max-w-6xl w-full max-h-[90vh] overflow-hidden flex flex-col" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between px-8 py-6 border-b border-slate-700">
+     <h2 class="text-3xl font-bold text-green-400 flex items-center gap-3"><span class="text-4xl">📄</span> All Solutions</h2><button onclick="closeAllModal()" class="px-4 py-2 bg-red-600 hover:bg-red-500 rounded-lg font-bold text-white transition-all duration-300"> ✕ </button>
+    </div>
+    <div id="all-solutions-content" class="flex-1 overflow-auto px-8 py-6"><!-- All solutions will be displayed here -->
+    </div>
+    <div class="px-8 py-6 border-t border-slate-700"><button onclick="exportToPDF()" id="export-pdf-btn" class="btn-view-all w-full py-4 rounded-xl text-white font-bold text-xl flex items-center justify-center gap-3"> <span id="export-text">📥 Download PDF</span> <span id="export-spinner" class="spinner hidden"></span> </button>
+    </div>
+   </div>
+  </div>
+  <script>
+    const STORAGE_KEY = 'c_problem_solutions';
+    let currentData = [];
+    let currentSolutionText = '';
+
+    // Load data from LocalStorage on page load
+    function loadData() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        try {
+          currentData = JSON.parse(stored);
+          renderHistory(currentData);
+          updateViewAllButton();
+        } catch (e) {
+          console.error('Error loading data:', e);
+          currentData = [];
+        }
+      }
+    }
+
+    // Save data to LocalStorage
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentData));
+      } catch (e) {
+        console.error('Error saving data:', e);
+        showToast("❌ Failed to save data", "error");
+      }
+    }
+
+    // Update View All button visibility
+    function updateViewAllButton() {
+      const viewAllSection = document.getElementById('view-all-section');
+      if (currentData.length > 0) {
+        viewAllSection.classList.remove('hidden');
+      } else {
+        viewAllSection.classList.add('hidden');
+      }
+    }
+
+    // Form submission
+    document.getElementById('problem-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (currentData.length >= 999) {
+        showToast("Maximum limit of 999 solutions reached. Please delete some old solutions.", "error");
+        return;
+      }
+      
+      const btn = document.getElementById('solve-btn');
+      const btnText = document.getElementById('btn-text');
+      const spinner = document.getElementById('loading-spinner');
+      
+      btn.disabled = true;
+      btnText.classList.add('hidden');
+      spinner.classList.remove('hidden');
+      
+      const problemTitle = document.getElementById('problem-title').value;
+      
+      // Simulate AI processing
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Generate C solution
+      const solution = generateCSolution(problemTitle);
+      
+      // Create new data entry
+      const newEntry = {
+        id: Date.now().toString(),
+        problem_title: problemTitle,
+        c_code: solution.code,
+        sample_output: solution.output,
+        explanation: solution.explanation,
+        timestamp: new Date().toISOString()
+      };
+      
+      // Add to data array and save
+      currentData.push(newEntry);
+      saveData();
+      
+      displaySolution(solution);
+      renderHistory(currentData);
+      updateViewAllButton();
+      
+      document.getElementById('input-section').classList.add('hidden');
+      document.getElementById('solution-section').classList.remove('hidden');
+      document.getElementById('solution-section').classList.add('fade-in');
+      
+      btn.disabled = false;
+      btnText.classList.remove('hidden');
+      spinner.classList.add('hidden');
+    });
+
+    function generateCSolution(title) {
+      const code = `/* ${title} */
+#include <stdio.h>
+
+int main() {
+    int n, i, sum = 0;
+    
+    printf("Enter a positive integer: ");
+    scanf("%d", &n);
+    
+    // Calculate sum using loop
+    for (i = 1; i <= n; i++) {
+        sum = sum + i;
+    }
+    
+    printf("Sum = %d\\n", sum);
+    
+    return 0;
+}`;
+
+      const output = `Enter a positive integer: 10\nSum = 55`;
+      
+      const explanation = `This program calculates the sum of first N natural numbers using a for loop. The program first prompts the user to enter a positive integer. Then it uses a loop that iterates from 1 to N, adding each number to the sum variable. Finally, it displays the calculated sum. For example, if the user enters 10, the program will calculate 1+2+3+4+5+6+7+8+9+10 = 55.`;
+      
+      return { code, output, title, explanation };
+    }
+
+    function displaySolution(solution) {
+      const content = document.getElementById('solution-content');
+      
+      const highlightedCode = highlightCode(solution.code);
+      
+      content.innerHTML = `
+        <div>
+          <h3 class="text-2xl font-bold text-purple-300 mb-3">📌 Problem Name</h3>
+          <p class="text-xl text-white font-semibold">${solution.title}</p>
+        </div>
+        
+        <div>
+          <h3 class="text-2xl font-bold text-purple-300 mb-3">🔍 Methodology</h3>
+          <p class="text-lg text-gray-200 leading-relaxed">
+            ${solution.explanation}
+          </p>
+        </div>
+        
+        <div>
+          <h3 class="text-2xl font-bold text-purple-300 mb-3">💻  Program code</h3>
+          <div class="code-block">
+            <div class="bg-slate-900/50 px-6 py-3 border-b border-purple-500/30">
+              <span class="text-purple-300 font-semibold">solution.c</span>
+            </div>
+            <pre class="p-6 overflow-x-auto text-sm leading-relaxed font-mono">${highlightedCode}</pre>
+          </div>
+        </div>
+        
+        <div>
+          <h3 class="text-2xl font-bold text-purple-300 mb-3">🖥️ Output</h3>
+          <div class="output-block">
+            <pre class="p-6 text-green-300 font-mono text-sm">${solution.output}</pre>
+          </div>
+        </div>
+      `;
+      
+      // Store for copy function
+      currentSolutionText = generatePlainText(solution);
+    }
+
+    function generatePlainText(solution) {
+      return `Problem Name: ${solution.title}
+
+What Has Been Done:
+${solution.explanation}
+
+C Program:
+${solution.code}
+
+Output:
+${solution.output}`;
+    }
+
+    function highlightCode(code) {
+      return code
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/(#include|return|for|int|printf|scanf)/g, '<span class="keyword">$1</span>')
+        .replace(/(main)/g, '<span class="function">$1</span>')
+        .replace(/(".*?")/g, '<span class="string">$1</span>')
+        .replace(/(\/\*.*?\*\/|\/\/.*$)/gm, '<span class="comment">$1</span>')
+        .replace(/\b(\d+)\b/g, '<span class="number">$1</span>');
+    }
+
+    function renderHistory(data) {
+      const historyList = document.getElementById('history-list');
+      
+      if (data.length === 0) {
+        historyList.innerHTML = '<p class="text-slate-500 text-center py-8">No solutions yet</p>';
+        return;
+      }
+      
+      const sorted = [...data].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      
+      historyList.innerHTML = sorted.slice(0, 5).map(item => `
+        <div class="glass-card rounded-xl p-5 hover:border-purple-500/50 transition-all duration-300 cursor-pointer" onclick='viewSolution("${item.id}")'>
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <h4 class="text-lg font-bold text-white mb-2">${escapeHtml(item.problem_title)}</h4>
+              <p class="text-slate-400 text-sm">${new Date(item.timestamp).toLocaleString('bn-BD')}</p>
+            </div>
+            <button onclick='deleteSolution(event, "${item.id}")' class="px-3 py-1 bg-red-600/20 hover:bg-red-600/40 rounded-lg text-red-400 text-sm transition-all">
+              🗑️ Delete
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function viewSolution(id) {
+      const item = currentData.find(d => d.id === id);
+      if (!item) return;
+      
+      const solution = {
+        title: item.problem_title,
+        code: item.c_code,
+        output: item.sample_output,
+        explanation: item.explanation
+      };
+      
+      displaySolution(solution);
+      document.getElementById('input-section').classList.add('hidden');
+      document.getElementById('solution-section').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteSolution(event, id) {
+      event.stopPropagation();
+      
+      currentData = currentData.filter(d => d.id !== id);
+      saveData();
+      renderHistory(currentData);
+      updateViewAllButton();
+      
+      showToast("✅ Solution deleted", "success");
+    }
+
+    function resetForm() {
+      document.getElementById('problem-form').reset();
+      document.getElementById('input-section').classList.remove('hidden');
+      document.getElementById('solution-section').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyCurrentSolution() {
+      navigator.clipboard.writeText(currentSolutionText).then(() => {
+        showToast("✅ Solution copied!", "success");
+      }).catch(() => {
+        showToast("❌ Failed to copy", "error");
+      });
+    }
+
+    function exportToPDF() {
+      if (currentData.length === 0) {
+        showToast("❌ কোনো solution নেই", "error");
+        return;
+      }
+      
+      const btn = document.getElementById('export-pdf-btn');
+      const btnText = document.getElementById('export-text');
+      const spinner = document.getElementById('export-spinner');
+      
+      btn.disabled = true;
+      btnText.classList.add('hidden');
+      spinner.classList.remove('hidden');
+      
+      setTimeout(() => {
+        try {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF();
+          
+          const sorted = [...currentData].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+          
+          let yPos = 20;
+          const pageHeight = doc.internal.pageSize.height;
+          const margin = 20;
+          const lineHeight = 7;
+          
+          sorted.forEach((item, index) => {
+            if (yPos > pageHeight - 60) {
+              doc.addPage();
+              yPos = 20;
+            }
+            
+            doc.setFontSize(16);
+            doc.setFont(undefined, 'bold');
+            doc.text(`Solution ${index + 1}`, margin, yPos);
+            yPos += lineHeight + 3;
+            
+            doc.setFontSize(12);
+            doc.setFont(undefined, 'bold');
+            doc.text('Problem Name:', margin, yPos);
+            yPos += lineHeight;
+            doc.setFont(undefined, 'normal');
+            doc.setFontSize(11);
+            const problemLines = doc.splitTextToSize(item.problem_title, 170);
+            doc.text(problemLines, margin + 5, yPos);
+            yPos += problemLines.length * lineHeight + 3;
+            
+            if (yPos > pageHeight - 40) {
+              doc.addPage();
+              yPos = 20;
+            }
+            doc.setFontSize(12);
+            doc.setFont(undefined, 'bold');
+            doc.text('What Has Been Done:', margin, yPos);
+            yPos += lineHeight;
+            doc.setFont(undefined, 'normal');
+            doc.setFontSize(10);
+            const explanationLines = doc.splitTextToSize(item.explanation, 170);
+            doc.text(explanationLines, margin + 5, yPos);
+            yPos += explanationLines.length * lineHeight + 3;
+            
+            if (yPos > pageHeight - 40) {
+              doc.addPage();
+              yPos = 20;
+            }
+            doc.setFontSize(12);
+            doc.setFont(undefined, 'bold');
+            doc.text('C Program:', margin, yPos);
+            yPos += lineHeight;
+            doc.setFont('courier', 'normal');
+            doc.setFontSize(9);
+            const codeLines = item.c_code.split('\n');
+            codeLines.forEach(line => {
+              if (yPos > pageHeight - 20) {
+                doc.addPage();
+                yPos = 20;
+              }
+              const wrappedLines = doc.splitTextToSize(line || ' ', 170);
+              doc.text(wrappedLines, margin + 5, yPos);
+              yPos += wrappedLines.length * 5;
+            });
+            yPos += 3;
+            
+            if (yPos > pageHeight - 30) {
+              doc.addPage();
+              yPos = 20;
+            }
+            doc.setFont(undefined, 'bold');
+            doc.setFontSize(12);
+            doc.text('Output:', margin, yPos);
+            yPos += lineHeight;
+            doc.setFont('courier', 'normal');
+            doc.setFontSize(9);
+            const outputLines = item.sample_output.split('\n');
+            outputLines.forEach(line => {
+              if (yPos > pageHeight - 20) {
+                doc.addPage();
+                yPos = 20;
+              }
+              doc.text(line, margin + 5, yPos);
+              yPos += 5;
+            });
+            
+            yPos += 10;
+            if (index < sorted.length - 1 && yPos < pageHeight - 20) {
+              doc.setDrawColor(200, 200, 200);
+              doc.line(margin, yPos, 190, yPos);
+              yPos += 15;
+            }
+          });
+          
+          // Save PDF directly
+          doc.save('C_Problem_Solutions.pdf');
+          showToast("✅ PDF downloaded successfully!", "success");
+          
+        } catch (error) {
+          console.error('PDF generation error:', error);
+          showToast("❌ PDF তৈরিতে সমস্যা হয়েছে", "error");
+        } finally {
+          btn.disabled = false;
+          btnText.classList.remove('hidden');
+          spinner.classList.add('hidden');
+        }
+      }, 500);
+    }
+
+    function openViewAllModal() {
+      if (currentData.length === 0) {
+        showToast("❌ No solutions available", "error");
+        return;
+      }
+
+      const modal = document.getElementById('all-solutions-modal');
+      const content = document.getElementById('all-solutions-content');
+      
+      const sorted = [...currentData].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+      
+      content.innerHTML = sorted.map((item, index) => {
+        const highlightedCode = highlightCode(item.c_code);
+        return `
+          <div class="mb-12 pb-12 border-b border-slate-700 last:border-0">
+            <div class="mb-6">
+              <h3 class="text-2xl font-bold text-cyan-400 mb-2">Solution ${index + 1}</h3>
+            </div>
+            
+            <div class="space-y-6">
+              <div>
+                <h4 class="text-xl font-bold text-purple-300 mb-2">📌 Problem Name</h4>
+                <p class="text-lg text-white font-semibold">${escapeHtml(item.problem_title)}</p>
+              </div>
+              
+              <div>
+                <h4 class="text-xl font-bold text-purple-300 mb-2">🔍 Methodology</h4>
+                <p class="text-base text-gray-200 leading-relaxed">
+                  ${escapeHtml(item.explanation)}
+                </p>
+              </div>
+              
+              <div>
+                <h4 class="text-xl font-bold text-purple-300 mb-2">💻  Program code</h4>
+                <div class="code-block">
+                  <div class="bg-slate-900/50 px-4 py-2 border-b border-purple-500/30">
+                    <span class="text-purple-300 font-semibold text-sm">solution.c</span>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-sm leading-relaxed font-mono">${highlightedCode}</pre>
+                </div>
+              </div>
+              
+              <div>
+                <h4 class="text-xl font-bold text-purple-300 mb-2">🖥️ Output</h4>
+                <div class="output-block">
+                  <pre class="p-4 text-green-300 font-mono text-sm">${escapeHtml(item.sample_output)}</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAllModal(event) {
+      if (event && event.target !== document.getElementById('all-solutions-modal')) {
+        return;
+      }
+      const modal = document.getElementById('all-solutions-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(message, type) {
+      const toast = document.createElement('div');
+      toast.className = `fixed top-6 right-6 px-6 py-4 rounded-xl font-bold text-white z-50 fade-in ${type === 'error' ? 'bg-red-600' : 'bg-green-600'}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    // Load data on page load
+    loadData();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c837f3214592a54',t:'MTc3MDEzODE1Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
